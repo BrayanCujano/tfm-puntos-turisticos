@@ -1,0 +1,18 @@
+{
+  "positivas_antes_kcore": 215711,
+  "umbral_positivo": 4,
+  "kcore": [
+    5,
+    5
+  ],
+  "interacciones_core": 72957,
+  "usuarios_core": 8641,
+  "pois_core": 443,
+  "pois_catalogo": 918,
+  "dispersion": 0.980941038353819,
+  "interacciones_train": 55675,
+  "interacciones_val": 8641,
+  "interacciones_test": 8641,
+  "fecha_test_min": "2011-08-30",
+  "fecha_test_max": "2020-05-31"
+}

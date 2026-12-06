@@ -1,0 +1,13 @@
+{
+  "resenas_originales": 252462,
+  "descartadas_sin_fecha_o_valoracion": 0,
+  "pares_usuario_poi_duplicados_eliminados": 5477,
+  "interacciones_unicas": 246985,
+  "usuarios": 105812,
+  "rango_fechas": [
+    "2003-05-14",
+    "2020-06-02"
+  ],
+  "pois_sin_coordenadas_validas": 55,
+  "pois": 918
+}

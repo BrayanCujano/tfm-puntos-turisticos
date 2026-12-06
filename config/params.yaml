@@ -1,0 +1,46 @@
+# Parámetros del pipeline. Todo lo que afecta a los resultados vive aquí.
+# Para usar otro archivo: set TFM_PARAMS=ruta\otro.yaml
+
+seed: 42
+
+data:
+  raw_file: df_Madrid.pickle        # único archivo de entrada del pipeline (TripAdvisor, Madrid)
+  positive_min_rating: 4            # una reseña con >= 4 estrellas cuenta como interacción positiva
+  min_user_interactions: 5          # filtro k-core (usuarios)
+  min_item_interactions: 5          # filtro k-core (POIs)
+  max_text_chars: 2000              # recorte del texto de cada reseña
+  bbox:                             # coordenadas fuera de este recuadro se consideran inválidas
+    lat_min: 40.30
+    lat_max: 40.60
+    lon_min: -3.90
+    lon_max: -3.50
+
+content:                            # modelo de contenido (categorías + texto de reseñas de entrenamiento)
+  max_reviews_per_poi: 200          # reseñas más recientes usadas por POI
+  max_features: 30000
+  min_df: 3
+  max_df: 0.5
+  svd_dims: 128
+  weight_text: 0.7
+  weight_tags: 0.3
+
+als:
+  iterations: 15
+  grid:                             # búsqueda en validación (NDCG@10)
+    factors: [32, 64]
+    alpha: [10, 40]
+    regularization: [0.1, 1, 10, 50]
+
+hybrid:
+  alphas: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]   # peso del colaborativo
+
+evaluation:
+  ks: [5, 10, 20]
+  main_k: 10
+  head_fraction: 0.2                # "cabeza" = 20 % de POIs más populares; el resto es "cola larga"
+
+serving:
+  default_k: 10
+  max_k: 50
+  popularity_prior: 0.15            # peso de la popularidad cuando el usuario no tiene historial
+  n_demo_users: 8

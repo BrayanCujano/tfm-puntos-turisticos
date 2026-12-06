@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistema de sugerencias turísticas</title>
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Sistema de sugerencias turísticas de la ciudad de Madrid</h1>
+      <p class="sub">Sistema de recomendación personalizada con Big Data y tecnicas de IA utilizando datos públicos de TripAdvisor</p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel" aria-label="Preferencias">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tab-demo" aria-selected="true" aria-controls="p-demo">Perfil de ejemplo</button>
+        <button role="tab" id="tab-perfil" aria-selected="false" aria-controls="p-perfil">Mis preferencias</button>
+      </div>
+
+      <div id="p-demo" role="tabpanel" aria-labelledby="tab-demo">
+        <label for="demo">Viajero anónimo del conjunto de datos</label>
+        <select id="demo"></select>
+        <p class="hint">Se usa su historial de reseñas positivas (ALS + contenido).</p>
+      </div>
+
+      <div id="p-perfil" role="tabpanel" aria-labelledby="tab-perfil" hidden>
+        <fieldset>
+          <legend>¿Qué te interesa?</legend>
+          <div id="categorias" class="chips"></div>
+        </fieldset>
+        <label for="buscar">Lugares que ya te gustaron (opcional)</label>
+        <input id="buscar" type="search" placeholder="Busca por nombre: Prado, Retiro…" autocomplete="off">
+        <ul id="sugeridos" class="suggest" aria-label="Resultados de la búsqueda"></ul>
+        <div id="gustados" class="chips"></div>
+        <p class="hint">Sin lugares elegidos se recomienda por categorías y popularidad; con ellos, de forma personalizada.</p>
+      </div>
+
+      <fieldset class="filtros">
+        <legend>Filtros</legend>
+        <label class="inline"><input id="cerca" type="checkbox"> Cerca de un punto (haz clic en el mapa)</label>
+        <div id="radio-box" hidden>
+          <label for="radio">Radio: <output id="radio-val">2</output> km</label>
+          <input id="radio" type="range" min="0.5" max="15" step="0.5" value="2">
+        </div>
+        <label class="inline"><input id="cola" type="checkbox"> Incluir lugares poco conocidos</label>
+        <label for="k">Número de sugerencias</label>
+        <select id="k"><option>5</option><option selected>10</option><option>15</option><option>20</option></select>
+      </fieldset>
+
+      <button id="go" class="primary" type="button">Obtener sugerencias</button>
+      <p id="estado" class="status" role="status" aria-live="polite"></p>
+      <ol id="resultados" class="results"></ol>
+    </section>
+
+    <section class="mapbox" aria-label="Mapa">
+      <div id="map"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <details>
+      <summary>Cómo se evaluó el modelo</summary>
+      <div id="modelo">Cargando…</div>
+    </details>
+    <div>
+      <p>Modelo para sugerencias personalizadas de puntos de interés turístico mediante técnicas de Big Data e inteligencia artificial</p>
+      <p>Integrantes: Cujano Soto Brayan Patricio, Loor Vélez Lucía Flor, Vásquez Ugalde Andrés Darío</p>
+    </div>
+  </footer>
+
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

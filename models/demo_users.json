@@ -1,0 +1,74 @@
+[
+  {
+    "user": "bdf5a3206518ed60",
+    "n_interacciones": 17,
+    "categorias_top": [
+      "Patrimonio y monumentos",
+      "Puntos de interés",
+      "Parques y jardines"
+    ]
+  },
+  {
+    "user": "79c0ffe646fefc59",
+    "n_interacciones": 9,
+    "categorias_top": [
+      "Puntos de interés",
+      "Patrimonio y monumentos",
+      "Museos"
+    ]
+  },
+  {
+    "user": "6be94ba1d33afec6",
+    "n_interacciones": 9,
+    "categorias_top": [
+      "Museos",
+      "Compras",
+      "Parques y jardines"
+    ]
+  },
+  {
+    "user": "9fb004b741b69635",
+    "n_interacciones": 14,
+    "categorias_top": [
+      "Espectáculos",
+      "Patrimonio y monumentos",
+      "Puntos de interés"
+    ]
+  },
+  {
+    "user": "99bed83b1d238792",
+    "n_interacciones": 15,
+    "categorias_top": [
+      "Museos",
+      "Patrimonio y monumentos",
+      "Parques y jardines"
+    ]
+  },
+  {
+    "user": "0bd401d8ee2fe37d",
+    "n_interacciones": 33,
+    "categorias_top": [
+      "Patrimonio y monumentos",
+      "Puntos de interés",
+      "Religioso"
+    ]
+  },
+  {
+    "user": "9167f42db42e97e4",
+    "n_interacciones": 17,
+    "categorias_top": [
+      "Museos",
+      "Patrimonio y monumentos",
+      "Parques y jardines"
+    ]
+  },
+  {
+    "user": "70f5c8cf04405627",
+    "n_interacciones": 10,
+    "categorias_top": [
+      "Patrimonio y monumentos",
+      "Compras",
+      "Parques y jardines"
+    ]
+  }
+]
