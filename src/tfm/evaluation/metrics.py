@@ -13,7 +13,9 @@ def rank_targets(scores: np.ndarray, seen: sp.csr_matrix, target: np.ndarray,
     de puntuaciones con los excluidos en -inf (se reutiliza para cobertura y novedad).
     """
     n = scores.shape[0]
+    # El ruido reproducible evita que los empates dependan del orden de los POIs.
     S = scores.astype(np.float64) + rng.uniform(0.0, 1e-9, scores.shape)
+    # Se excluyen lo no evaluable y lo ya visto, pero se conserva el objetivo.
     excluir = ~universe[None, :] | (seen.toarray() > 0)
     excluir[np.arange(n), target] = False
     S[excluir] = -np.inf
@@ -23,6 +25,7 @@ def rank_targets(scores: np.ndarray, seen: sp.csr_matrix, target: np.ndarray,
 
 
 def _hr_ndcg(rank: np.ndarray, ks: list[int]) -> dict:
+    """Calcula HR y NDCG para los rangos dados, además del MRR global."""
     out = {}
     for k in ks:
         hit = rank < k

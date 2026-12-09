@@ -21,12 +21,14 @@ MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "
 
 
 def _guardar(fig, paths: Paths, nombre: str) -> None:
+    """Ajusta el diseño, guarda una figura en informes y libera sus recursos."""
     fig.tight_layout()
     fig.savefig(paths.figures / nombre, dpi=150)
     plt.close(fig)
 
 
 def run(paths: Paths | None = None, params: dict | None = None) -> list[str]:
+    """Genera gráficos y tablas descriptivas a partir de las reseñas y el catálogo."""
     paths = (paths or get_paths()).ensure()
     params = params or load_params()
     rev = pd.read_parquet(paths.interim / "resenas.parquet", columns=["user", "poi", "rating", "fecha"])

@@ -18,6 +18,7 @@ WEB_STATIC = Path(__file__).resolve().parent / "web" / "static"
 
 @dataclass(frozen=True)
 class Paths:
+    """Agrupa las rutas de trabajo, datos, modelos e informes del proyecto."""
     work: Path
     data: Path
     raw: Path
@@ -32,6 +33,7 @@ class Paths:
     docs: Path
 
     def ensure(self) -> "Paths":
+        """Crea las carpetas necesarias y devuelve esta misma configuración de rutas."""
         for p in (self.raw, self.external, self.legacy, self.interim, self.processed,
                   self.models, self.figures, self.tables, self.docs):
             p.mkdir(parents=True, exist_ok=True)
@@ -52,6 +54,7 @@ def get_paths() -> Paths:
 
 
 def _deep_update(base: dict, new: dict) -> dict:
+    """Aplica cambios recursivos sobre un diccionario y devuelve el diccionario actualizado."""
     for k, v in new.items():
         if isinstance(v, dict) and isinstance(base.get(k), dict):
             _deep_update(base[k], v)

@@ -1,3 +1,5 @@
+"""Interpretación de fechas escritas en español."""
+
 from __future__ import annotations
 
 import re

@@ -23,6 +23,7 @@ MACROS = [r[0] for r in REGLAS] + [OTROS]
 
 
 def _norm(s: str) -> str:
+    """Pasa el texto a minúsculas y elimina marcas diacríticas para comparar etiquetas."""
     s = unicodedata.normalize("NFD", str(s).lower())
     return "".join(c for c in s if unicodedata.category(c) != "Mn")
 

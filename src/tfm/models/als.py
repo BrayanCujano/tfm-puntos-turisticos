@@ -11,8 +11,10 @@ import scipy.sparse as sp
 
 
 class ImplicitALS:
+    """Implementa ALS para interacciones implícitas y permite inferir usuarios nuevos."""
     def __init__(self, factors: int = 64, alpha: float = 40.0, regularization: float = 0.1,
                  iterations: int = 15, seed: int = 42):
+        """Inicializa los hiperparámetros y reserva los factores latentes del modelo."""
         self.factors = int(factors)
         self.alpha = float(alpha)
         self.regularization = float(regularization)
@@ -24,6 +26,7 @@ class ImplicitALS:
 
     # ------------------------------------------------------------------ entrenamiento
     def fit(self, R: sp.spmatrix) -> "ImplicitALS":
+        """Ajusta alternativamente los factores de usuarios y POIs a partir de la matriz dispersa."""
         R = sp.csr_matrix(R, dtype=np.float64)
         R.data[:] = 1.0
         Rt = R.T.tocsr()
@@ -40,7 +43,9 @@ class ImplicitALS:
         return self
 
     def _solve(self, M: sp.csr_matrix, other: np.ndarray) -> np.ndarray:
+        """Resuelve los factores de cada fila manteniendo fijos los factores opuestos."""
         f = other.shape[1]
+        # La matriz base incorpora la confianza de todas las interacciones ausentes.
         base = other.T @ other + self.regularization * np.eye(f)
         out = np.zeros((M.shape[0], f))
         indptr, indices = M.indptr, M.indices
@@ -49,6 +54,7 @@ class ImplicitALS:
             if s == e:  # sin interacciones: factor cero (nunca se recomienda por CF)
                 continue
             sub = other[indices[s:e]]
+            # Las interacciones observadas añaden confianza y el objetivo implícito es 1.
             A = base + self.alpha * (sub.T @ sub)
             b = (1.0 + self.alpha) * sub.sum(axis=0)
             out[row] = np.linalg.solve(A, b)
@@ -69,10 +75,12 @@ class ImplicitALS:
         return np.linalg.solve(A, b)
 
     def scores(self, user_idx) -> np.ndarray:
+        """Devuelve las puntuaciones de los usuarios indicados frente a todos los POIs."""
         return self.user_factors[user_idx] @ self.item_factors.T
 
     # ------------------------------------------------------------------ persistencia
     def load_factors(self, user_factors: np.ndarray, item_factors: np.ndarray) -> "ImplicitALS":
+        """Carga factores ya entrenados y actualiza la dimensión latente del modelo."""
         self.user_factors = np.asarray(user_factors, dtype=np.float64)
         self.item_factors = np.asarray(item_factors, dtype=np.float64)
         self.factors = self.item_factors.shape[1]

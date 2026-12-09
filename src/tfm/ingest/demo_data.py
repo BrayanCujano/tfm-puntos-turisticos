@@ -30,6 +30,7 @@ GENERICAS = ["madrid", "bonito", "visita", "recomendable", "centro", "gente", "m
 
 
 def make_demo_raw(n_users: int = 2500, n_pois: int = 250, seed: int = 7) -> pd.DataFrame:
+    """Genera reseñas sintéticas reproducibles con el esquema de entrada del proyecto."""
     rng = np.random.default_rng(seed)
     grupos = list(GRUPOS)
     poi_grupo = rng.choice(len(grupos), n_pois)

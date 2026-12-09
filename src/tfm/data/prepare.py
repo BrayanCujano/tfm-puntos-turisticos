@@ -27,6 +27,7 @@ COLUMNAS = ["idPOI", "namePOI", "tagsPOI", "locationPOI", "coordenatesPOI",
 
 
 def _como_lista(x) -> list[str]:
+    """Convierte etiquetas ausentes, únicas o iterables en una lista de texto."""
     if x is None or isinstance(x, float):
         return []
     if isinstance(x, str):
@@ -35,6 +36,7 @@ def _como_lista(x) -> list[str]:
 
 
 def _coord(c, i: int) -> float:
+    """Extrae una coordenada numérica; devuelve NaN si el valor no es utilizable."""
     try:
         return float(c[i])
     except (TypeError, IndexError, ValueError):
@@ -42,6 +44,7 @@ def _coord(c, i: int) -> float:
 
 
 def run(paths: Paths | None = None, params: dict | None = None) -> dict:
+    """Valida, anonimiza y depura reseñas, y guarda el conjunto preparado y su resumen de calidad."""
     paths = (paths or get_paths()).ensure()
     params = params or load_params()
     d = params["data"]

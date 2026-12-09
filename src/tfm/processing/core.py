@@ -18,6 +18,7 @@ def kcore(df: pd.DataFrame, min_user: int, min_item: int) -> pd.DataFrame:
     """Elimina iterativamente usuarios y POIs con pocas interacciones hasta que ambos cumplan el mínimo."""
     while True:
         n0 = len(df)
+        # Cada filtro puede dejar usuarios o POIs por debajo del umbral opuesto.
         df = df[df.groupby("user")["poi"].transform("size") >= min_user]
         df = df[df.groupby("poi")["user"].transform("size") >= min_item]
         if len(df) == n0:
@@ -37,6 +38,7 @@ def temporal_leave_last_out(df: pd.DataFrame) -> pd.DataFrame:
 
 @dataclass
 class Index:
+    """Mantiene los identificadores de usuarios y POIs y sus índices de matriz."""
     users: np.ndarray
     items: np.ndarray
     user2idx: dict
@@ -44,20 +46,24 @@ class Index:
 
     @property
     def n_users(self) -> int:
+        """Número de usuarios representados en el índice."""
         return len(self.users)
 
     @property
     def n_items(self) -> int:
+        """Número de POIs representados en el índice."""
         return len(self.items)
 
 
 def build_index(catalog: pd.DataFrame, interactions: pd.DataFrame) -> Index:
+    """Construye mapas de índices estables para usuarios y POIs."""
     users = np.array(sorted(interactions["user"].unique()))
     items = catalog["poi"].to_numpy()
     return Index(users, items, {u: i for i, u in enumerate(users)}, {p: i for i, p in enumerate(items)})
 
 
 def to_csr(df: pd.DataFrame, idx: Index) -> sp.csr_matrix:
+    """Convierte interacciones en una matriz dispersa binaria usuario-POI."""
     rows = df["user"].map(idx.user2idx).to_numpy()
     cols = df["poi"].map(idx.item2idx).to_numpy()
     m = sp.csr_matrix((np.ones(len(df)), (rows, cols)), shape=(idx.n_users, idx.n_items))
@@ -66,6 +72,7 @@ def to_csr(df: pd.DataFrame, idx: Index) -> sp.csr_matrix:
 
 
 def run(paths: Paths | None = None, params: dict | None = None) -> dict:
+    """Filtra interacciones, asigna particiones temporales y guarda catálogo y estadísticas."""
     paths = (paths or get_paths()).ensure()
     params = params or load_params()
     d = params["data"]

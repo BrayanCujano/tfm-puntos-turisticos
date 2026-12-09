@@ -1,5 +1,4 @@
 # Parámetros del pipeline. Todo lo que afecta a los resultados vive aquí.
-# Para usar otro archivo: set TFM_PARAMS=ruta\otro.yaml
 
 seed: 42
 

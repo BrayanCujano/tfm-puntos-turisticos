@@ -9,6 +9,7 @@ import sys
 
 
 def _construir() -> argparse.ArgumentParser:
+    """Crea el analizador de argumentos y registra los comandos disponibles."""
     p = argparse.ArgumentParser(prog="tfm", description="Recomendador turístico de Madrid (TripAdvisor) - end to end")
     p.add_argument("--workdir", help="carpeta donde viven data/, models/ y reports/ (por defecto, la raíz del proyecto)")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -34,6 +35,7 @@ def _construir() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Ejecuta el comando solicitado y devuelve su código de salida."""
     args = _construir().parse_args(argv)
     if args.workdir:
         os.environ["TFM_WORKDIR"] = args.workdir

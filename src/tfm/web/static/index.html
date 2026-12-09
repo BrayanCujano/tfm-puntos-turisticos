@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sistema de sugerencias turísticas</title>
+  <!-- Leaflet contiene los estilos del mapa y espera sus imágenes en vendor/leaflet/images. -->
   <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="/styles.css">
 </head>
@@ -73,6 +74,7 @@
     </div>
   </footer>
 
+  <!-- Leaflet debe cargarse antes que app.js, que utiliza el objeto global L. -->
   <script src="/vendor/leaflet/leaflet.js"></script>
   <script src="/app.js"></script>
 </body>

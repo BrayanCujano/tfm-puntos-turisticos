@@ -16,6 +16,7 @@ muy bien buen buena bueno gran grande tiene tener tienes fue estuvimos estuve fu
 
 
 def _strip(w: str) -> str:
+    """Elimina los acentos de una palabra para igualarla a los textos normalizados."""
     return "".join(c for c in unicodedata.normalize("NFD", w) if unicodedata.category(c) != "Mn")
 
 

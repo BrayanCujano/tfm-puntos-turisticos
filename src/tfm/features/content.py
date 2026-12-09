@@ -29,13 +29,16 @@ def build_documents(reviews: pd.DataFrame, catalog: pd.DataFrame,
 
 
 def fit_embeddings(catalog: pd.DataFrame, docs: list[str], c: dict, seed: int = 42) -> np.ndarray:
+    """Ajusta TF-IDF y LSA sobre documentos y devuelve un vector normalizado por POI."""
     tf = TfidfVectorizer(strip_accents="unicode", lowercase=True, stop_words=STOPWORDS,
                          max_features=c["max_features"], min_df=c["min_df"], max_df=c["max_df"],
                          sublinear_tf=True, token_pattern=r"(?u)\b[^\W\d_]{3,}\b", dtype=np.float32)
     T = tf.fit_transform(docs)
+    # Se concatenan texto y etiquetas antes de reducir ambas señales a un espacio común.
     tags = [list(t) for t in catalog["tags"]]
     G = normalize(CountVectorizer(analyzer=lambda x: x, binary=True).fit_transform(tags).astype(np.float32))
     X = normalize(sp.hstack([c["weight_text"] * T, c["weight_tags"] * G]).tocsr())
+    # Limita las dimensiones al rango que permite el tamaño de la matriz.
     n_comp = max(2, min(int(c["svd_dims"]), min(X.shape) - 1))
     E = TruncatedSVD(n_components=n_comp, random_state=seed).fit_transform(X)
     return normalize(E).astype(np.float64)

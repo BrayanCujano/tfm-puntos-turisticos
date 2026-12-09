@@ -19,17 +19,20 @@ from tfm.models.als import ImplicitALS
 
 
 def _norm(s: str) -> str:
+    """Normaliza texto para las búsquedas sin distinguir mayúsculas ni acentos."""
     s = unicodedata.normalize("NFD", str(s).lower())
     return "".join(c for c in s if unicodedata.category(c) != "Mn")
 
 
 def haversine_km(lat0: float, lon0: float, lat: np.ndarray, lon: np.ndarray) -> np.ndarray:
+    """Calcula la distancia esférica en kilómetros entre un punto y varias coordenadas."""
     p1, p2 = np.radians(lat0), np.radians(lat)
     a = np.sin((p2 - p1) / 2) ** 2 + np.cos(p1) * np.cos(p2) * np.sin(np.radians(lon - lon0) / 2) ** 2
     return 2 * 6371.0088 * np.arcsin(np.sqrt(a))
 
 
 def _mm(v: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """Normaliza puntuaciones dentro de la máscara y deja a cero los elementos excluidos."""
     out = np.zeros_like(v, dtype=float)
     if not mask.any():
         return out
@@ -40,11 +43,14 @@ def _mm(v: np.ndarray, mask: np.ndarray) -> np.ndarray:
 
 
 def _f(x) -> float | None:
+    """Convierte un valor finito a float y representa valores ausentes o no finitos como None."""
     return None if x is None or not np.isfinite(x) else float(x)
 
 
 class Recommender:
+    """Carga los artefactos del modelo y ofrece búsqueda y recomendaciones de POIs."""
     def __init__(self, models_dir: str | Path):
+        """Carga catálogo, factores, matriz de interacciones y metadatos del modelo."""
         d = Path(models_dir)
         necesarios = ["catalog.parquet", "content_embeddings.npy", "als_item_factors.npy",
                       "als_user_factors.npy", "train_matrix.npz", "users.parquet", "model_card.json"]
@@ -76,10 +82,12 @@ class Recommender:
 
     # ------------------------------------------------------------------ catálogo
     def categorias(self) -> list[dict]:
+        """Lista las categorías del catálogo que pertenecen al núcleo de interacciones."""
         s = pd.Series(self.macro[self.in_core]).value_counts()
         return [{"categoria": str(k), "n_pois": int(v)} for k, v in s.items()]
 
     def buscar(self, q: str = "", categoria: str | None = None, limit: int = 15) -> list[dict]:
+        """Filtra el catálogo por nombre o categoría y ordena por popularidad."""
         m = self.in_core.copy()
         if categoria:
             m &= self.macro == categoria
@@ -92,6 +100,7 @@ class Recommender:
                  "categoria": str(self.macro[i]), "n_resenas": int(self.pop[i])} for i in ids]
 
     def perfil_usuario(self, user_id: str) -> dict:
+        """Resume las interacciones y categorías principales de un usuario existente."""
         u = self.user2idx[user_id]
         items = self.R[u].indices
         top = pd.Series(self.macro[items]).value_counts()
@@ -100,6 +109,7 @@ class Recommender:
 
     # ------------------------------------------------------------------ recomendación
     def _razon(self, j: int, ref: np.ndarray, usa_cf: bool, categorias) -> str:
+        """Genera una explicación breve basada en similitud, colaboración o popularidad."""
         if ref.size:
             sims = self.E[ref] @ self.E[j]
             r = int(np.argmax(sims))
@@ -114,6 +124,7 @@ class Recommender:
     def recommend(self, *, user_id: str | None = None, liked: list[str] | None = None,
                   categorias: list[str] | None = None, lat: float | None = None, lon: float | None = None,
                   radio_km: float | None = None, k: int = 10, incluir_cola_larga: bool = False) -> dict:
+        """Combina señales de afinidad y filtros para devolver los POIs mejor puntuados."""
         n = len(self.cat)
         seen = np.zeros(n, dtype=bool)
         ref = np.array([], dtype=int)
@@ -128,6 +139,7 @@ class Recommender:
                 x = self.als.fold_in(ref)
         seen[ref] = True
 
+        # El catálogo completo se habilita solo cuando se solicita incluir la cola larga.
         cand = np.ones(n, bool) if incluir_cola_larga else self.in_core.copy()
         cand &= ~seen
         if categorias:
@@ -154,6 +166,7 @@ class Recommender:
         if prof is not None and np.linalg.norm(prof) > 0:
             content = self.E @ (prof / np.linalg.norm(prof))
 
+        # La popularidad se usa como respaldo cuando no hay historial para inferir afinidad.
         logpop = _mm(np.log1p(self.pop), cand)
         if usa_cf and content is not None:
             score = self.alpha * _mm(cf, cand) + (1 - self.alpha) * _mm(content, cand)

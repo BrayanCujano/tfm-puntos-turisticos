@@ -25,10 +25,15 @@ async function api(path, opts) {
 const state = { mode: "demo", categorias: new Set(), gustados: new Map(), loc: null };
 
 // ------------------------------------------------------------------ mapa
+// Inicializar Leaflet centrado en Madrid. Los archivos CSS, JavaScript e imágenes
+// de Leaflet se sirven localmente desde /vendor/leaflet.
 const map = L.map("map").setView([40.4168, -3.7038], 12);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19, attribution: "© colaboradores de OpenStreetMap",
 }).addTo(map);
+
+// Agrupar los puntos turísticos para poder limpiar todos los marcadores de una recomendación
+// sin alterar la ubicación seleccionada ni el mapa base.
 const capa = L.layerGroup().addTo(map);
 let marcaUbicacion = null, circulo = null;
 
@@ -102,6 +107,7 @@ function pintarResultados(data) {
     let marcador = null;
     if (it.lat != null && it.lon != null) {
       const popup = h("div", {}, h("strong", {}, it.nombre), h("br"), it.categoria, h("br"), it.direccion || "");
+      // Usar un marcador personalizado evita depender de la imagen predeterminada de Leaflet.
       marcador = L.marker([it.lat, it.lon], {
         icon: L.divIcon({ className: "pin", html: `<span>${i + 1}</span>`, iconSize: [28, 28], iconAnchor: [14, 14] }),
       }).bindPopup(popup).addTo(capa);
@@ -127,15 +133,29 @@ function pintarResultados(data) {
   else estado(`${data.items.length} sugerencias · ${data.usa_colaborativo ? "personalizadas con historial" : "según categorías y popularidad"} · ${data.candidatos} candidatos`);
 }
 
+/**
+ * Solicita recomendaciones al API según el modo seleccionado y los filtros visibles.
+ *
+ * En el modo de demostración utiliza el historial de un usuario de ejemplo. En el modo
+ * personalizado envía los lugares marcados como gustados y las categorías seleccionadas.
+ * También puede limitar los resultados por proximidad geográfica y establecer si se incluyen
+ * lugares poco conocidos. Finalmente, representa los resultados en la lista y en el mapa,
+ * informa de errores y restaura el estado del botón.
+ */
 async function recomendar() {
+  // Bloquear el botón evita solicitudes duplicadas mientras se espera la respuesta del servidor.
   const boton = $("#go");
   boton.disabled = true; estado("Calculando…");
+
+  // Leer los filtros de cantidad, diversidad geográfica y lugares poco conocidos.
   const k = Number($("#k").value);
   const cola = $("#cola").checked;
   const loc = $("#cerca").checked ? state.loc : null;
   const radio = Number($("#radio").value);
   try {
     let data;
+
+    // En el modo de demostración se solicita una recomendación para un usuario existente.
     if (state.mode === "demo") {
       const user = $("#demo").value;
       if (!user) throw new Error("No hay perfiles de ejemplo disponibles.");
@@ -143,14 +163,19 @@ async function recomendar() {
       if (loc) { qs.set("lat", loc.lat); qs.set("lon", loc.lon); qs.set("radio_km", radio); }
       data = await api(`/api/usuarios/${user}/recomendaciones?` + qs);
     } else {
+      // En el modo personalizado se envían lugares valorados y categorías seleccionadas.
       const body = { liked_poi_ids: [...state.gustados.keys()], categorias: [...state.categorias], k, incluir_cola_larga: cola };
       if (loc) { body.lat = loc.lat; body.lon = loc.lon; body.radio_km = radio; }
       data = await api("/api/recomendaciones", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     }
+
+    // Representar las recomendaciones en la lista y en el mapa.
     pintarResultados(data);
   } catch (e) {
+    // Informar al usuario si falta un perfil, falla la API o el servidor rechaza la solicitud.
     estado("No se pudo obtener sugerencias: " + e.message, true);
   } finally {
+    // Restaurar el botón siempre, aunque la operación termine con éxito o con error.
     boton.disabled = false;
   }
 }

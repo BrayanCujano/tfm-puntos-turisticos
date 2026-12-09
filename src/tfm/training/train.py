@@ -30,6 +30,7 @@ log = logging.getLogger(__name__)
 
 
 def _targets(df: pd.DataFrame, idx: Index) -> np.ndarray:
+    """Alinea los POIs objetivo con el orden de usuarios del índice."""
     t = np.full(idx.n_users, -1, dtype=int)
     t[df["user"].map(idx.user2idx).to_numpy()] = df["poi"].map(idx.item2idx).to_numpy()
     if (t < 0).any():
@@ -38,6 +39,7 @@ def _targets(df: pd.DataFrame, idx: Index) -> np.ndarray:
 
 
 def _head_mask(pop: np.ndarray, universe: np.ndarray, frac: float) -> np.ndarray:
+    """Marca como cabeza popular la fracción superior de POIs del universo evaluado."""
     items = np.where(universe)[0]
     n_head = max(1, int(round(frac * len(items))))
     orden = items[np.argsort(-pop[items], kind="stable")]
@@ -47,11 +49,13 @@ def _head_mask(pop: np.ndarray, universe: np.ndarray, frac: float) -> np.ndarray
 
 
 def _contenido(rev, cat, excluir, p, seed) -> np.ndarray:
+    """Construye documentos sin las interacciones excluidas y ajusta sus embeddings."""
     docs = build_documents(rev, cat, excluir, p["content"]["max_reviews_per_poi"])
     return fit_embeddings(cat, docs, p["content"], seed)
 
 
 def _graficar(tabla: pd.DataFrame, K: int, ruta) -> None:
+    """Guarda una comparación visual de métricas entre los modelos evaluados."""
     fig, axs = plt.subplots(1, 3, figsize=(13, 3.8))
     tabla[[f"HR@{K}", f"NDCG@{K}"]].plot.bar(ax=axs[0], color=["#2b6cb0", "#90cdf4"], rot=20)
     axs[0].set_title(f"Acierto y ranking (K={K})")
@@ -66,6 +70,7 @@ def _graficar(tabla: pd.DataFrame, K: int, ruta) -> None:
 
 
 def run(paths: Paths | None = None, params: dict | None = None) -> dict:
+    """Ajusta hiperparámetros, evalúa modelos y guarda los artefactos para el servicio."""
     paths = (paths or get_paths()).ensure()
     p = params or load_params()
     seed = int(p["seed"])
@@ -86,6 +91,7 @@ def run(paths: Paths | None = None, params: dict | None = None) -> dict:
              idx.n_users, idx.n_items, int(universe.sum()), len(tr), len(va), len(te))
 
     # ---------------------------------------------------------------- 1) validación
+    # Excluir validación y test evita que sus reseñas influyan en los embeddings de ajuste.
     E_tune = _contenido(rev, cat, pd.concat([va, te])[["user", "poi"]], p, seed)
     seen_tr = R_tr.toarray() > 0
     valid_val = universe[None, :] & ~seen_tr
@@ -123,6 +129,7 @@ def run(paths: Paths | None = None, params: dict | None = None) -> dict:
     log.info("Mejor ALS: %s | mejor alpha del híbrido: %.1f", best_als, alpha_h)
 
     # ---------------------------------------------------------------- 2) test
+    # Para la evaluación final solo se excluyen las reseñas objetivo del conjunto de test.
     E_eval = _contenido(rev, cat, te[["user", "poi"]], p, seed)
     pop_tv = popularity(R_trva)
     share_tv = pop_tv / max(pop_tv.sum(), 1.0)
@@ -147,6 +154,7 @@ def run(paths: Paths | None = None, params: dict | None = None) -> dict:
     log.info("Resultados en test:\n%s", tabla[[f"HR@{K}", f"NDCG@{K}", f"cobertura@{K}"]].round(4))
 
     # ---------------------------------------------------------------- 3) ajuste final y artefactos
+    # Tras evaluar, se aprovechan todas las interacciones para entrenar el modelo de servicio.
     E_final = _contenido(rev, cat, None, p, seed)
     als_final = ImplicitALS(iterations=p["als"]["iterations"], seed=seed, **best_als).fit(R_all)
 
