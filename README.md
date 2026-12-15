@@ -53,12 +53,7 @@ python -m tfm serve
 | `df_Madrid.pickle` | **Sí** (única entrada) | `data/raw/` |
 | `df_Users_Madrid.pickle` | No: casi todo lo que aporta dentro del catálogo ya está en `df_Madrid` | `data/raw/` |
 | `df_Madrid_gallery*.pickle` | No (reservado para mostrar fotos en una versión futura) | `data/raw/` |
-| `urlPOIsDone.pickle`, `Url_Reviews_From_Users.pickle` | No (esta última parece de Cataluña) | `data/raw/` |
-| JSON de Overpass Turbo (OSM) | **No** (decisión del proyecto: solo TripAdvisor) | `data/external/` |
-| Salidas previas (`curado/*.parquet`, `.csv`) | No | `data/external/legacy/` |
 | `Tercera entrega TFM.docx` | No | `docs/` |
-
-Todo se conserva: nada se borra ni se sobrescribe. El script anterior de cruce con OSM está en `scripts/legacy/`.
 
 ## Probar sin datos reales
 
